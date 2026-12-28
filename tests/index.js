@@ -100,6 +100,22 @@ test('seperate shapes', (assert) => {
   assert.end();
 });
 
+test('pointInShape with separate outlines and nested islands', (assert) => {
+  const outer = rect(0, 0, 40, 40);
+  const hole = rect(5, 5, 30, 30).reverse();
+  const island = rect(10, 10, 10, 10);
+  const other = rect(50, 0, 10, 10);
+  const shape = new Shape([other, hole, island, outer], true, true);
+
+  assert.ok(shape.pointInShape({ X: 2, Y: 2 }), 'inside the outer shell');
+  assert.notOk(shape.pointInShape({ X: 7, Y: 7 }), 'inside the hole');
+  assert.ok(shape.pointInShape({ X: 15, Y: 15 }), 'inside an island in the hole');
+  assert.ok(shape.pointInShape({ x: 55, y: 5 }, true), 'inside a separate outline');
+  assert.notOk(shape.pointInShape({ X: 45, Y: 5 }), 'between outlines');
+  assert.notOk(new Shape().pointInShape({ X: 0, Y: 0 }), 'empty shape');
+  assert.end();
+});
+
 test('orientation', (assert) => {
   const paths = [rect(), rect().reverse()];
   const shape = new Shape(paths, true, true);

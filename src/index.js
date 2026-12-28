@@ -190,16 +190,15 @@ export default class Shape {
   pointInShape(point, capitalConversion = false, integerConversion = false) {
     if (capitalConversion) point = vectorToCapital(point);
     if (integerConversion) point = roundVector(point);
+    // Containing outlines add coverage, holes remove it, and islands restore it.
+    let coverage = 0;
     for (let i = 0; i < this.paths.length; i ++) {
-      const pointInPath = this.pointInPath(i, point);
-      const orientation = this.orientation(i);
-
-      if ((!pointInPath && orientation) || (pointInPath && !orientation)) {
-        return false;
+      if (this.pointInPath(i, point)) {
+        coverage += this.orientation(i) ? 1 : -1;
       }
     }
 
-    return true;
+    return coverage > 0;
   }
 
   pointInPath(index, point, capitalConversion = false, integerConversion = false) {
